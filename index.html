@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoBin Smart | Smart Dustbin System</title>
+  <meta name="description" content="Reserve and monitor a smart dustbin in real time.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#home" class="brand">
+        <span class="brand-icon">&#9851;</span>
+        <span>EcoBin <b>Smart</b></span>
+      </a>
+      <nav class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#availability">Availability</a>
+        <a href="#reserve">Reserve</a>
+        <a href="#how">How It Works</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="container hero-inner">
+      <div class="hero-text">
+        <span class="tag">IoT Powered &bull; Real-Time Monitoring</span>
+        <h1>Smart Dustbin System</h1>
+        <p>
+          A touch-free dustbin with an automatic lid, live fill-level monitoring and
+          an easy online reservation system. Reserve your slot, use the bin and
+          keep your surroundings clean.
+        </p>
+        <div class="hero-status">
+          <span>Current Status:</span>
+          <span id="heroAvail" class="pill grey">Checking...</span>
+        </div>
+        <div class="hero-actions">
+          <a href="#reserve" class="btn">Reserve Now</a>
+          <a href="#how" class="btn btn-outline">How It Works</a>
+        </div>
+      </div>
+
+      <div class="hero-art">
+        <svg viewBox="0 0 240 280" xmlns="http://www.w3.org/2000/svg" aria-label="Smart dustbin illustration">
+          <ellipse cx="120" cy="265" rx="80" ry="10" fill="#0b3d2e" opacity="0.15"/>
+          <g class="bin-lid">
+            <rect x="45" y="58" width="150" height="16" rx="8" fill="#14532d"/>
+            <rect x="105" y="46" width="30" height="14" rx="6" fill="#166534"/>
+          </g>
+          <path d="M58 80 H182 L172 255 Q171 262 163 262 H77 Q69 262 68 255 Z" fill="#22c55e"/>
+          <path d="M58 80 H182 L180 100 H60 Z" fill="#16a34a"/>
+          <rect x="88" y="115" width="10" height="125" rx="5" fill="#15803d" opacity="0.6"/>
+          <rect x="115" y="115" width="10" height="125" rx="5" fill="#15803d" opacity="0.6"/>
+          <rect x="142" y="115" width="10" height="125" rx="5" fill="#15803d" opacity="0.6"/>
+          <circle cx="120" cy="172" r="26" fill="#ffffff" opacity="0.95"/>
+          <path d="M120 156 C130 160 134 170 128 178 C124 184 114 185 108 180 C102 174 104 164 112 160 Z" fill="#16a34a"/>
+          <path d="M120 160 L120 182" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- AVAILABILITY -->
+  <section class="section" id="availability">
+    <div class="container narrow">
+      <h2 class="section-title">Dustbin Availability</h2>
+      <p class="section-sub">Check whether the smart dustbin is free to use right now.</p>
+
+      <div class="card center">
+        <span id="availBadge" class="pill big grey">Checking...</span>
+        <p id="availText" class="muted">Fetching live status...</p>
+
+        <div id="inUseBox" class="inuse-box hidden">
+          <div class="inuse-title">Currently in use</div>
+          <div class="inuse-name">User: <b id="inUseName">-</b></div>
+          <div class="inuse-time">Time left: <b id="tPublic">00:00</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ENDED MESSAGE -->
+  <section class="section tight hidden" id="endedCard">
+    <div class="container narrow">
+      <div class="card center notice">
+        <h3>Your session has ended</h3>
+        <p class="muted">Thank you for using EcoBin Smart. Keep our city clean!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MY SESSION (only for the user who reserved) -->
+  <section class="section tight hidden" id="mySession">
+    <div class="container narrow">
+      <div class="card thank">
+        <h2 id="thankTitle">Thank you!</h2>
+        <p class="muted" id="thankMsg">Your dustbin is reserved.</p>
+
+        <div class="details">
+          <div><span>Name</span><b id="dName">-</b></div>
+          <div><span>WhatsApp</span><b id="dPhone">-</b></div>
+          <div><span>Duration</span><b id="dDuration">-</b></div>
+          <div><span>Start</span><b id="dStart">-</b></div>
+          <div><span>End</span><b id="dEnd">-</b></div>
+        </div>
+
+        <div class="timer-box">
+          <span>Time Left</span>
+          <div class="timer" id="tMine">00:00</div>
+        </div>
+
+        <div class="btn-row">
+          <a id="adminWaLink" class="btn" target="_blank" rel="noopener">Notify Admin on WhatsApp</a>
+          <button id="finishBtn" class="btn btn-red" type="button">Finish Use</button>
+        </div>
+      </div>
+
+      <h3 class="sub-title">Your Dustbin Status</h3>
+      <div class="card">
+        <div class="status-row">
+          <span>Bin Level</span>
+          <span id="binStatus" class="pill grey">Loading...</span>
+        </div>
+        <div class="bar"><div id="binBar" class="bar-fill"></div></div>
+        <p id="binMsg" class="muted small">-</p>
+
+        <div class="status-row">
+          <span>Lid</span>
+          <span id="lidStatus" class="pill grey">Loading...</span>
+        </div>
+
+        <div class="status-row">
+          <span>Dustbin</span>
+          <span id="reserveStatus" class="pill red">Reserved for you</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESERVE -->
+  <section class="section alt" id="reserve">
+    <div class="container narrow">
+      <h2 class="section-title">Reserve Your Dustbin</h2>
+      <p class="section-sub">Fill in your details and choose how long you need the dustbin.</p>
+
+      <div class="card">
+        <form id="reserveForm">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" placeholder="Enter your name" required>
+
+          <label for="minutes">Usage Time</label>
+          <select id="minutes" required>
+            <option value="10">10 minutes</option>
+            <option value="20">20 minutes</option>
+            <option value="30">30 minutes</option>
+          </select>
+
+          <label for="whatsapp">WhatsApp Number</label>
+          <input type="tel" id="whatsapp" placeholder="10 digit mobile number" maxlength="10" required>
+
+          <button type="submit" id="submitBtn" class="btn full">Reserve Dustbin</button>
+        </form>
+        <p id="formMsg" class="msg"></p>
+        <p id="formBusy" class="msg busy hidden">The dustbin is currently in use. Available in <b id="tForm">00:00</b>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">Why EcoBin Smart?</h2>
+      <p class="section-sub">Simple technology that makes waste disposal cleaner and smarter.</p>
+      <div class="grid4">
+        <div class="feature">
+          <div class="f-icon">&#128065;</div>
+          <h4>Touch-Free Lid</h4>
+          <p>An ultrasonic sensor detects you and opens the lid automatically.</p>
+        </div>
+        <div class="feature">
+          <div class="f-icon">&#128202;</div>
+          <h4>Live Fill Level</h4>
+          <p>See in real time whether the bin is empty, half full or full.</p>
+        </div>
+        <div class="feature">
+          <div class="f-icon">&#9201;</div>
+          <h4>Timed Reservation</h4>
+          <p>Reserve for 10, 20 or 30 minutes. It expires automatically.</p>
+        </div>
+        <div class="feature">
+          <div class="f-icon">&#128172;</div>
+          <h4>WhatsApp Updates</h4>
+          <p>Booking details and time-over alerts are sent on WhatsApp.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section alt" id="how">
+    <div class="container">
+      <h2 class="section-title">How It Works</h2>
+      <p class="section-sub">Four easy steps to use the smart dustbin.</p>
+      <div class="grid4">
+        <div class="step"><span class="num">1</span><h4>Check Availability</h4><p>Make sure the dustbin shows <b>Available</b>.</p></div>
+        <div class="step"><span class="num">2</span><h4>Reserve</h4><p>Enter your name, WhatsApp number and choose the time.</p></div>
+        <div class="step"><span class="num">3</span><h4>Use the Dustbin</h4><p>Bring your hand near the sensor and the lid opens by itself.</p></div>
+        <div class="step"><span class="num">4</span><h4>Finish</h4><p>Press <b>Finish Use</b> or let the timer end automatically.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADMIN PANEL (index.html?admin=1) -->
+  <section class="section hidden" id="adminCard">
+    <div class="container narrow">
+      <div class="card admin">
+        <h3>Admin Panel</h3>
+        <p id="adminBin" class="muted">-</p>
+        <p id="adminInfo">No reservation.</p>
+        <a id="userConfirmLink" class="btn hidden" target="_blank" rel="noopener">Send Confirmation to User</a>
+        <a id="userExpiredLink" class="btn btn-red hidden" target="_blank" rel="noopener">Send Time-Over Message to User</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <b>EcoBin Smart</b> &mdash; Smart Dustbin System<br>
+      <span>Built with NodeMCU ESP8266, Firebase and GitHub Pages</span>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
